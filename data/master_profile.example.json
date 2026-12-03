@@ -1,0 +1,53 @@
+{
+  "_note": "Copy to master_profile.json. This is the ONLY source of truth for resumes: the agent may select, reorder and rephrase these facts, never add to them. render.py fact-checks every number, skill and title against it.",
+  "name": "Jane Doe",
+  "contact": {
+    "location": "City, ST",
+    "phone": "+1 555 000 0000",
+    "email": "jane.doe@example.com",
+    "linkedin": "linkedin.com/in/your-handle",
+    "github": "github.com/your-handle"
+  },
+  "education": [
+    {
+      "degree": "B.S. Computer Science",
+      "school": "Example University",
+      "extra": "GPA 3.8",
+      "date": "May 2022",
+      "start": "Aug 2018"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Example Corp",
+      "company_note": "",
+      "location": "City, ST",
+      "roles": [
+        {
+          "title": "Software Engineer",
+          "dates": "Jun 2022 to Present",
+          "bullets": [
+            "Accomplished X as measured by **Y** by doing Z (replace with a real XYZ bullet that includes a number).",
+            "Accomplished X as measured by **Y** by doing Z (replace with a real XYZ bullet that includes a number)."
+          ]
+        }
+      ]
+    }
+  ],
+  "open_source": [
+    "Short description of an open-source contribution, with a number."
+  ],
+  "projects": [
+    "**Project name** (Python, React): what it does and the measurable result."
+  ],
+  "extra_projects_pool": [
+    "Extra projects the agent may pull in when a page is under 95 percent full."
+  ],
+  "skills": {
+    "Languages": "Python, TypeScript",
+    "AI & ML": "...",
+    "Backend & Frontend": "...",
+    "Infrastructure & Data": "..."
+  },
+  "_confidential": "List anything that must never appear in answers, essays or outreach (and say whether a resume may mention it)."
+}

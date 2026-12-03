@@ -1,0 +1,57 @@
+{
+  "_note": "Copy this file to answers.json and fill it in with TRUE answers. The apply agent reads it for every form question. Anything not covered here makes it STOP and mark the job blocked instead of guessing. Add keys freely.",
+  "full_name": "Jane Doe",
+  "first_name": "Jane",
+  "last_name": "Doe",
+  "email": "jane.doe@example.com",
+  "phone": "+1 555 000 0000",
+  "location": "City, ST",
+  "linkedin": "https://www.linkedin.com/in/your-handle",
+  "github": "https://github.com/your-handle",
+  "work_authorization": {
+    "authorized_to_work_in_us": "Yes",
+    "require_sponsorship_now_or_future": "No",
+    "_note": "Answer truthfully. Employers verify this."
+  },
+  "salary_expectation_usd": 100000,
+  "salary_text": "100000",
+  "willing_to_relocate": "Yes",
+  "start_date": "Immediately",
+  "notice_period": "None",
+  "education_highest": "Bachelor's degree",
+  "years_experience": 2,
+  "years_experience_note": "Say how you count experience (for example excluding internships).",
+  "previously_employed_by_this_company": "No",
+  "eeo": {
+    "gender": "Decline to answer",
+    "ethnicity": "Decline to answer",
+    "veteran": "No",
+    "disability": "Decline to answer"
+  },
+  "pronouns": "",
+  "how_did_you_hear": "LinkedIn",
+  "languages_spoken": [
+    {
+      "language": "English",
+      "level": "Fluent"
+    }
+  ],
+  "street_address": "123 Example St, City, ST 00000 (use only where a form requires a street address)",
+  "restrictive_covenants": {
+    "non_compete": "No",
+    "_note": "Stop and ask on questions that also cover NDAs or non-solicitation."
+  },
+  "work_states": "Any US state",
+  "military": {
+    "veteran": "No"
+  },
+  "consents": {
+    "sms": "No"
+  },
+  "travel": "Up to 25%",
+  "relatives_at_company": "No, unless told otherwise for a specific company",
+  "compliance_questions": {
+    "competing_business_interest": "No",
+    "government_official_current_or_former": "No"
+  }
+}

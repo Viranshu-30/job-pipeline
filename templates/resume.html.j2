@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{{ r.name | title }} - Resume</title>
+<meta name="author" content="{{ r.name | title }}">
+<style>
+  @font-face { font-family: "LatoR"; src: url("{{ fonts }}/Lato-Regular.ttf"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "LatoR"; src: url("{{ fonts }}/Lato-Bold.ttf"); font-weight: 700; font-style: normal; }
+  @font-face { font-family: "LatoR"; src: url("{{ fonts }}/Lato-Italic.ttf"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "LatoR"; src: url("{{ fonts }}/Lato-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
+  @page { size: Letter; margin: 0.4in 0.55in; }
+  body { font-family: "LatoR", Calibri, Arial, sans-serif;
+         font-size: {{ fs }}pt; line-height: 1.17; color: #000; margin: 0;
+         /* ATS: no fi/fl ligature glyphs, so "Airflow" extracts as plain text */
+         font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
+  h1 { text-align: center; font-size: 17pt; margin: 0; letter-spacing: .3px; font-weight: 700; }
+  .contact { text-align: center; margin: 2px 0 6px; }
+  .contact a { color: #000; }
+  h2 { font-size: {{ fs + 1.2 }}pt; letter-spacing: 1px; font-weight: 700; margin: {{ gap }}px 0 3px;
+       padding-bottom: 1px; border-bottom: 0.8px solid #000; }
+  .row { display: flex; justify-content: space-between; }
+  .org { font-weight: 700; margin-top: 3px; }
+  .org .note { font-weight: 400; }
+  .role { font-style: italic; }
+  ul { margin: 1px 0 2px; padding-left: 16px; }
+  li { margin: 0 0 1px; }
+  .skills div { margin: 0; }
+  b { font-weight: 700; }
+</style></head>
+<body>
+<h1>{{ r.name }}</h1>
+<div class="contact">{{ r.contact.location }} &nbsp;|&nbsp; {{ r.contact.phone }} &nbsp;|&nbsp;
+  <a href="mailto:{{ r.contact.email }}">{{ r.contact.email }}</a> &nbsp;|&nbsp;
+  <a href="{{ r.contact.linkedin }}">{{ r.contact.linkedin | replace('https://www.', '') | replace('https://', '') | trim('/') }}</a> &nbsp;|&nbsp;
+  <a href="{{ r.contact.github }}">{{ r.contact.github | replace('https://', '') }}</a></div>
+
+<h2>EDUCATION</h2>
+{% for e in r.education %}
+<div class="row"><span><b>{{ e.degree }}</b>, {{ e.school }}{% if e.extra %} — {{ e.extra }}{% endif %}</span><span>{{ e.date }}</span></div>
+{% endfor %}
+
+<h2>EXPERIENCE</h2>
+{% for x in r.experience %}
+<div class="row org"><span>{{ x.company }} {% if x.company_note %}<span class="note">{{ x.company_note }}</span>{% endif %}</span><span style="font-weight:400">{{ x.location }}</span></div>
+{% for role in x.roles %}
+<div class="row"><span class="role">{{ role.title }}</span><span>{{ role.dates }}</span></div>
+<ul>{% for b in role.bullets %}<li>{{ b | md }}</li>{% endfor %}</ul>
+{% endfor %}
+{% endfor %}
+
+{% if r.open_source %}<h2>OPEN SOURCE</h2>
+<ul>{% for b in r.open_source %}<li>{{ b | md }}</li>{% endfor %}</ul>{% endif %}
+
+{% if r.projects %}<h2>PROJECTS</h2>
+<ul>{% for b in r.projects %}<li>{{ b | md }}</li>{% endfor %}</ul>{% endif %}
+
+<h2>TECHNICAL SKILLS</h2>
+<div class="skills">{% for k, v in r.skills.items() %}<div><b>{{ k }}:</b> {{ v }}</div>{% endfor %}</div>
+</body></html>

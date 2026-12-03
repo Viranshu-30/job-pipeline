@@ -1,0 +1,22 @@
+# Personal data and runtime state. NEVER commit these.
+data/*
+!data/*.example.json
+!data/apply_mode.txt
+!data/human_present.txt
+jobs/
+output/
+logs/
+outreach/
+resumes_for_review/
+Job_Tracker.xlsx
+readback.md
+.chrome-profile/
+.browsers/
+.cache/
+.venv/
+.mcp.json
+.claude/settings.local.json
+__pycache__/
+*.pyc
+*.pdf
+*.png

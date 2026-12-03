@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python *)",
+      "Bash(./.venv/Scripts/python *)",
+      "Bash(.venv/Scripts/python.exe *)",
+      "PowerShell(.venv\\Scripts\\python *)",
+      "PowerShell(.\\.venv\\Scripts\\python *)",
+      "PowerShell(& .venv\\Scripts\\python *)",
+      "PowerShell(& .\\.venv\\Scripts\\python *)",
+      "Read", "Edit(./jobs/**)", "Edit(./output/**)", "Glob", "Grep",
+      "mcp__playwright",
+      "mcp__claude_ai_Gmail__search_threads", "mcp__claude_ai_Gmail__get_thread", "mcp__claude_ai_Gmail__get_message"
+    ],
+    "deny": ["mcp__playwright__browser_run_code_unsafe", "mcp__claude_ai_Gmail__send_message", "mcp__claude_ai_Gmail__forward", "mcp__claude_ai_Gmail__reply", "mcp__claude_ai_Gmail__trash_message", "mcp__claude_ai_Gmail__trash_thread", "Edit(./data/**)", "Edit(./pipeline/**)", "Edit(./CLAUDE.md)", "Edit(./.claude/**)"]
+  }
+}
+
+
+
