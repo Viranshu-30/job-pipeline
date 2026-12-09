@@ -9,19 +9,25 @@ JOBS = ROOT / "jobs"
 
 
 def saved_job_ids(page):
-    ids, start = [], 0
-    while True:
-        page.goto(f"https://www.linkedin.com/my-items/saved-jobs/?start={start}", wait_until="domcontentloaded")
-        page.wait_for_timeout(3000)
-        if "login" in page.url or "authwall" in page.url:
-            sys.exit("NOT_LOGGED_IN: run `python pipeline\\browser.py` and log in to LinkedIn once.")
+    # LinkedIn's Job tracker (2026-12) ignores ?start=; it pages with "Page N" / "Next" buttons, so click through them.
+    ids = []
+    page.goto("https://www.linkedin.com/my-items/saved-jobs/", wait_until="domcontentloaded")
+    page.wait_for_timeout(4000)
+    if "login" in page.url or "authwall" in page.url:
+        sys.exit("NOT_LOGGED_IN: run `python pipeline\\browser.py` and log in to LinkedIn once.")
+    for n in range(1, 40):
         hrefs = page.eval_on_selector_all("a[href*='/jobs/view/']", "els => els.map(e => e.href)")
-        found = {m.group(1) for h in hrefs if (m := re.search(r"/jobs/view/(\d+)", h))}
-        new = [i for i in found if i not in ids]
-        if not new:
-            return ids
+        found = [m.group(1) for h in hrefs if (m := re.search(r"/jobs/view/(\d+)", h))]
+        new = [i for i in dict.fromkeys(found) if i not in ids]
         ids += new
-        start += 10
+        nxt = page.locator(f'button[aria-label="Page {n + 1}"], a[aria-label="Page {n + 1}"]')
+        if not nxt.count():
+            nxt = page.locator('button[aria-label="Next"], a[aria-label="Next"]')
+        if not new or not nxt.count() or not nxt.first.is_enabled():
+            return ids
+        nxt.first.click()
+        page.wait_for_timeout(3000 + random.randint(0, 1500))
+    return ids
 
 
 def scrape_job(page, job_id):

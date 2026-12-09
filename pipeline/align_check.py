@@ -22,7 +22,7 @@ def check(jid):
     if hard: return hard, soft
     t = json.loads((d / "tailor.json").read_text(encoding="utf-8"))
     a = json.loads((d / "ats.json").read_text(encoding="utf-8"))
-    r = PdfReader(str(d / "resume.pdf"))
+    r = PdfReader(str(next(d.glob("*_Resume.pdf"), d / "resume.pdf")))
     txt = "\n".join(p.extract_text() or "" for p in r.pages).lower()
     if len(r.pages) != 1: hard.append(f"resume has {len(r.pages)} pages")
     bad = [b for b in BANNED if re.search(b, txt)]
@@ -33,9 +33,13 @@ def check(jid):
     if cov < MIN_COV: soft.append(f"keyword coverage {cov}% below {MIN_COV}")
     if not t.get("requirements"): soft.append("no requirement rows")
     # a note like "No US citizenship requirement stated" is a NEGATION, not a gate: drop those before scanning
-    qs = [str(q) for q in t.get("open_questions", []) if not re.match(r"\s*no\b.{0,80}\b(requirement|stated|mentioned)\b", str(q), re.I)]
+    # also drop a negated clause ANYWHERE in a note: "... no citizenship, export-control or clearance requirement stated"
+    neg = re.compile(r"\b(no|not|without|neither|nor)\b[^.;]{0,90}?(citizen|export|clearance|itar|sponsor)[^.;]*", re.I)
+    qs = [neg.sub(" ", str(q)) for q in t.get("open_questions", []) if not re.match(r"\s*no\b.{0,80}\b(requirement|stated|mentioned)\b", str(q), re.I)]
     post = j.get("description", "") + " " + " ".join(qs)
     if GATE.search(post): soft.append("posting mentions citizenship/export-control/clearance; user is F-1 OPT")
+    if re.search(r"not (be )?eligible for (u\.?s\.? )?(immigration |visa )?sponsorship|(will|does|do) not (provide|offer) (immigration |visa )?sponsorship|unable to (provide|offer) (immigration |visa )?sponsorship", post, re.I):
+        soft.append("posting states no immigration sponsorship; user needs sponsorship later")
     if re.search(r"\bintern(ship)?\b", j.get("title", ""), re.I): soft.append("internship (user wants full-time)")
     return hard, soft
 

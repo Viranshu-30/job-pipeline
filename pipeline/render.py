@@ -42,7 +42,7 @@ def render(resume: dict, out_pdf: Path) -> int:
         fonts = (ROOT / "templates" / "fonts").as_uri()
         tmp = ROOT / "output" / "_render.html"
         tmp.parent.mkdir(parents=True, exist_ok=True)
-        fs, gap = 8.8, 5
+        fs, gap = float(os.environ.get("RESUME_FONT_PT", 10)), float(os.environ.get("RESUME_GAP", 5))
         tmp.write_text(tpl.render(r=resume, fs=fs, gap=gap, fonts=fonts), encoding="utf-8")
         # Measure how full the page is: content width/height of Letter minus @page margins, at 96 px/in.
         page.set_viewport_size({"width": round((8.5 - 1.1) * 96), "height": 1000})

@@ -22,8 +22,16 @@ try {
   Say "auto tick start (dry=$Dry)"
   # 1) fetch new LinkedIn saves, at most every 2 hours (no Claude usage)
   $lf = "output\auto_fetch.txt"
-  if (-not (Test-Path $lf) -or ((Get-Date) - (Get-Item $lf).LastWriteTime).TotalMinutes -ge 120) {
+  if ($IgnoreGuard -or -not (Test-Path $lf) -or ((Get-Date) - (Get-Item $lf).LastWriteTime).TotalMinutes -ge 120) {
     if ($Dry) { Say "dry: would fetch saved jobs" } else { & $py pipeline\fetch_saved.py *>> "logs\auto_fetch_$stamp.log"; Set-Content $lf (Get-Date); Say "fetched" }
+  }
+  # 1b) company career pages (Workday feeds in data/workday.json): at most every 12 hours, only roles posted in the last 7 days
+  $df = "output\auto_discover.txt"
+  if (-not (Test-Path $df) -or ((Get-Date) - (Get-Item $df).LastWriteTime).TotalHours -ge 12) {
+    if ($Dry) { Say "dry: would search company career pages" } else {
+      & $py pipeline\discover.py --only-workday --days 7 --per-company 3 --write *>> "logs\auto_discover_$stamp.log"
+      Set-Content $df (Get-Date); Say "career pages searched"
+    }
   }
   # 2) tailor anything new
   $new = @(Get-ChildItem jobs\*\job.json | Select-String '"status": "new"')
@@ -69,14 +77,26 @@ try {
       if ($cd.due -and -not (Test-Path output\limit_until.txt)) {
         if ($Dry) { Say "dry: would check $($cd.pending) pending requests" } else {
           Say "acceptance check ($($cd.pending) pending)"
+          & $py pipeline\connections_scan.py *>> "logs\connections_$stamp.log"
           .\run_outreach.ps1 -Check
           & $py pipeline\auto.py touch_check | Out-Null
+        }
+      }
+      # 7) every 8 hours: read-only Gmail check for rejections / interviews, recorded in the tracker
+      $ib = "output\inbox_last_run.txt"
+      if (-not (Test-Path output\limit_until.txt) -and (-not (Test-Path $ib) -or ((Get-Date) - (Get-Item $ib).LastWriteTime).TotalHours -ge 8)) {
+        if ($Dry) { Say "dry: would check the inbox" } else {
+          Say "inbox check"
+          $env:CLAUDE_CODE_TMPDIR = "$PSScriptRoot\.cache\claude-tmp"
+          claude -p "Run the INBOX CHECK task from CLAUDE.md. Read only; never send, reply, label, archive or delete." --allowedTools "mcp__claude_ai_Gmail__search_threads,mcp__claude_ai_Gmail__get_thread,Read,Write,Bash(.venv/Scripts/python pipeline/outcomes.py:*)" --permission-mode acceptEdits *>> "logs\inbox_$stamp.log"
+          Set-Content $ib (Get-Date)
         }
       }
     }
   }
 } finally {
   & $py pipeline\tracker.py *>> $log
+  & $py pipeline\submit_page.py *>> $log
   & $py pipeline\auto.py report | Out-Null
   [void][Win.Power]::SetThreadExecutionState([Convert]::ToUInt32("80000000",16))
   Remove-Item output\auto.lock -ErrorAction SilentlyContinue

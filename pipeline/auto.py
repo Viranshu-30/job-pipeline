@@ -13,7 +13,7 @@ OUT = ROOT / "output"
 COOLDOWN = OUT / "limit_until.txt"
 RUNLOG = OUT / "auto_runs.jsonl"
 CLAUDE_PROJECTS = Path.home() / ".claude" / "projects"
-OWN_PROJECT = re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))          # the automation's own headless runs; everything else is the user
+OWN_PROJECT = "D--job-pipeline"          # the automation's own headless runs; everything else is the user
 USER_QUIET_MIN = 10                      # minutes without chat activity before the runner may start
 INPUT_IDLE_MIN = 3                       # minutes without keyboard/mouse (a headed browser would steal focus)
 DAILY_CAP = 10**6   # no daily cap (user decision 2026-12-02)
@@ -74,6 +74,9 @@ def guard():
     out(go=True, reason="idle")
 
 def next_job():
+    # User rule 2026-12-08: fill forms ONLY when the user is at the PC (run_attended), never unattended first.
+    # Unattended filling was redone in the tabs anyway, so it only wasted tokens.
+    return out(id=None, reason="unattended filling off: approved jobs wait for the user's open-tabs session")
     if today_runs() >= DAILY_CAP: return out(id=None, reason=f"daily cap {DAILY_CAP} reached")
     appr = [(j.get("approved_at") or j.get("fetched_at", ""), j["id"]) for _, j in jobs() if j.get("status") == "approved"]
     out(id=sorted(appr)[0][1] if appr else None, reason="queue empty" if not appr else "ok")
@@ -136,7 +139,7 @@ def outreach_next():
 def check_due():
     pending = [x for x in _sent() if not x.get("accepted") and not x.get("checked_out")]
     if not pending: return out(due=False, reason="no pending requests")
-    if CHECKED.exists() and (time.time() - CHECKED.stat().st_mtime) < 20 * 3600: return out(due=False, reason="checked in the last 20 hours")
+    if CHECKED.exists() and (time.time() - CHECKED.stat().st_mtime) < 8 * 3600: return out(due=False, reason="checked in the last 8 hours")
     out(due=True, pending=len(pending))
 
 def touch_check():

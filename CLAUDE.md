@@ -1,3 +1,21 @@
+# NEVER CLICK THE FINAL SUBMIT
+In every APPLY run: fill the whole application (resume upload, every answer, every essay) but STOP before the final
+Submit / Send application button. Never click it. This overrides every other instruction in this file about submitting.
+Then, for that job:
+- On account-based sites (Workday, iCIMS, Taleo, SuccessFactors, Oracle): use "Save" / "Save and continue later" / "Save draft"
+  if the site has it, so the draft stays in the user's account. Record `draft_saved: true`.
+- Write `jobs/<id>/answers_sheet.md`: the form URL, the site and login username (never passwords), which resume file to upload
+  (full path), then EVERY question on the form with the exact answer you entered, in page order, essays in full, so the user can
+  copy and paste them. No dashes in essays.
+- Save a screenshot of the filled form as `jobs/<id>/filled.png` (full page if possible).
+- Set job.json: `status` = `ready_to_submit`, `form_url` = the form's URL, `filled_at` = now. Report one line.
+- ATTENDED mode (prompt says the user is at the PC): open each job in its OWN NEW TAB, fill it, leave the tab open and move on to
+  the next job in a new tab. After the last one, every 60 seconds check each tab, for up to the time the prompt gives: when a tab
+  shows a confirmation / thank-you page, screenshot it to `jobs/<id>/confirmation.png` and set that job `applied` with
+  `applied_at`. Never click Submit yourself in this mode either.
+- CAPTCHA: in attended mode leave it for the user in that tab. Unattended: fill what you can, mark `ready_to_submit` with
+  `note` "CAPTCHA on submit" if the CAPTCHA is only at the end, otherwise `blocked` as before.
+
 # Job application pipeline
 
 **Running Python: use the Bash tool, NEVER the PowerShell tool** (the PowerShell tool wraps every
@@ -31,19 +49,21 @@ goes into form answers, cover notes, outreach messages or essays, and goes on a 
      shorten, merge and rephrase bullets, move a job's keywords into bold, and reorder/trim skills.
      Never add a skill, tool, employer, title, date, metric or responsibility that is not there.
      If the job wants something the candidate lacks, list it in `gaps`; do not paper over it.
-   - **Every bullet uses Google's XYZ formula: "Accomplished [X] as measured by [Y], by doing [Z]."**
-     Start with a strong past-tense verb + the outcome (X), then the measure (Y), then how (Z), e.g.
-     "Cut p95 API latency from 800 ms to 300 ms by adding a query cache".
-     Y must be a number/measure that exists in master_profile.json. If a fact has no number, use a
-     concrete scope or result that is in the profile (e.g. "for three enterprise customers",
-     "adopted by the team", "end to end as sole owner"); never invent a metric. Bold the Y.
+   - **Every bullet has all three XYZ parts (what the candidate did, the measure, the result) but OPENS WITH THE
+     CANDIDATE'S OWN ACTION**, then the result it caused: "[Strong verb + what they built/did], which/that [result], [measure]".
+     A reader must see in 2 seconds that the result came from their work.
+     Good: "**Built a query cache** for the orders API that cut p95 latency from **800 ms to 300 ms**."
+     Bad (result first, unclear whose work): "Cut p95 latency from 800 ms to 300 ms by adding a query cache."
+     Never imply the candidate caused a result the profile attributes to a product, the team or a comparison.
+     Y must be a number/measure that exists in master_profile.json. If a fact has no number, use a concrete scope or
+     result that is in the profile; never invent a metric. Bold the action's key object, the metric and key tech.
    - State each number once per bullet; never repeat a metric (bad: "from 800 ms to 300 ms ... as measured
      by 800 ms → 300 ms"). Don't write the literal words "as measured by"; let the structure carry it.
    - Consistency across the whole page: past tense for past roles, present-tense-free wording for
      current roles too (past tense), one bullet style, bold only the key metric/scope and key tech,
      no bullet longer than 2 rendered lines, no trailing periods mismatch (all bullets end with ".").
-   - Font size is fixed by render.py (never try to change it). Up to 5 bullets for the most relevant
-     role, max 4 elsewhere; to fit one page, drop the least relevant bullet rather than shortening
+   - Font size is fixed by render.py at 10pt (never try to change it). Up to 4 bullets for the most relevant
+     role, max 3 elsewhere, only the strongest for THIS job; to fit one page, drop the least relevant bullet rather than shortening
      good ones into vagueness.
    - Cover every critical/high requirement with a `strong`/`partial` match somewhere on the page,
      using the requirement's exact wording when the fact supports it.
@@ -150,7 +170,26 @@ Find out who accepted a connection request and draft a follow-up for the USER to
 - Read `output/outreach/sent.json`. For each entry with `accepted` false (at most 20 per run), open `profile_url` in the
   logged-in browser. If the profile now shows a 1st-degree connection, set `accepted` true plus `accepted_at`. If it still shows
   Pending, leave it. Never withdraw, message or react. 20 to 40 seconds between profiles.
-- For each newly accepted person, write a draft to `output/outreach/follow_ups.md` (append): the name, company, title, the profile
-  URL, and the note from `plan.json` for that company and type with {first} filled in. Re-read it for dashes, scores and
-  confidential details before saving.
+- For each newly accepted person, write a short, polite draft (300 to 400 characters) and store it in their `sent.json` entry as
+  `"draft"` (plus the tailored resume path for that job as `"resume"`) and in `output/outreach/follow_ups.md`: thank them for
+  accepting, name the exact role applied for, one light true line that fits the job, say the resume is attached, and a soft ask:
+  "if you are not the right person for this role, I would be grateful if you could point me to whoever is." Never ask for a
+  "short chat", never assume they are the one hiring, no dashes, no scores. If that application was rejected, do not ask
+  about the role. The user reviews and sends (or tells Claude to send with pipeline/send_outreach.py).
 - HARD STOPS: a CAPTCHA, security check, login page or unexpected dialog. Stop and record why in `log.md`.
+
+## INBOX CHECK task (read-only Gmail, user-approved 2026-12-07)
+Find replies to the user's job applications and record them. Never send, reply, label, archive or delete anything.
+- Search Gmail with `search_threads` for mail after the date in `output/inbox_last.txt` (or the last 14 days if missing), using queries
+  like `(unfortunately OR "not moving forward" OR "other candidates" OR "decided not to" OR "not to proceed")` and
+  `(interview OR "next steps" OR assessment OR "coding challenge" OR "phone screen" OR questionnaire OR offer)`.
+  Read only threads from employers or their hiring systems (Greenhouse, Ashby, Lever, Workday, iCIMS, recruiters). Ignore job alerts,
+  newsletters and everything personal.
+- Classify each as `rejected`, `interview`, `action_needed` (a form, questionnaire, test or scheduling link the user must act on),
+  `offer` or `received` (plain confirmation). Automated forms every applicant gets (export-control, government-experience, disability or EEO questionnaires) are `received`, NOT `interview` or `action_needed`, even if the email says "move forward" (user correction 2026-12-08). Write a JSON list to `output/inbox_found.json`: company, title_hint, type, date
+  (YYYY-MM-DD), subject, a one-line summary in your own words, thread_id, thread_url. Then run
+  `.venv/Scripts/python pipeline/outcomes.py merge output/inbox_found.json` and write today's date to `output/inbox_last.txt`.
+- Never copy personal data from emails beyond the subject and a one-line summary.
+
+- Outreach length (user rule 2026-12-07): keep it short and simple, about 300 to 380 characters. Name the role, ONE light line that fits the job (not a list of skills or tech), say the resume is attached, ask to be considered, thank them.
+- Never assume the person is hiring for the role (user rule 2026-12-07): end with a soft ask, e.g. 'if you are not the right person for this role, I would be grateful if you could point me to whoever is.'
