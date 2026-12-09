@@ -1,0 +1,10 @@
+{
+  "_note": "Companies read through Workday's public job feed: [host-prefix, tenant, site]. Add entries as found (the URL looks like https://<tenant>.<wdN>.myworkdayjobs.com/<site>/...).",
+  "salesforce": ["wd12", "salesforce", "External_Career_Site"],
+  "capitalone": ["wd12", "capitalone", "Capital_One"],
+  "mastercard": ["wd1", "mastercard", "CorporateCareers"],
+  "generalmotors": ["wd5", "generalmotors", "Careers_GM"],
+  "target": ["wd5", "target", "targetcareers"],
+  "morganstanley": ["wd5", "ms", "External"],
+  "nvidia": ["wd5", "nvidia", "NVIDIAExternalCareerSite"]
+}

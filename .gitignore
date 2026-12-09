@@ -1,6 +1,7 @@
 # Personal data and runtime state. NEVER commit these.
 data/*
 !data/*.example.json
+!data/*.example.txt
 !data/apply_mode.txt
 !data/human_present.txt
 jobs/
